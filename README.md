@@ -36,4 +36,4 @@ Points are `round(1000 × max(0, 1 − |guess − price| / price))`. A perfect g
 
 ## Development
 
-The item pool, pricing adapter, game state, UI and flight detection live in separate Lua files. With Lua installed, run `lua tests/test.lua` and `lua tests/flight.lua` from the repository root. Tests cover scoring, price validation and game-state transitions; in-game behavior requires the Forever client.
+The item pool, pricing adapter, game state, UI and flight detection live in separate Lua files. With Lua installed, run `lua tests/test.lua`, `lua tests/flight.lua`, and `lua tests/ui.lua` from the repository root. Tests cover scoring, price validation and game-state transitions; in-game behavior requires the Forever client.

@@ -62,6 +62,7 @@ local function render()
   f.score:SetText(goldColor .. 'SCORE  ' .. (game and game.score or 0) .. '|r')
   f.icon:SetShown(inRound)
   f.iconBorder:SetShown(inRound)
+  f.itemPanel:SetShown(inRound)
   f.name:SetShown(inRound)
   f.detail:SetShown(inRound)
   f.prompt:SetShown(inRound)
@@ -71,6 +72,16 @@ local function render()
   f.start:SetShown(state == 'ready' or state == 'finished')
   f.message:SetText('')
   f.reveal:SetText('')
+  f.guessLabel:SetText('')
+  for i, marker in ipairs(f.markers) do
+    if state == 'finished' or (inRound and i < game.round) then
+      marker:SetColorTexture(0.78, 0.56, 0.24, 1)
+    elseif inRound and i == game.round then
+      marker:SetColorTexture(1, 0.82, 0.4, 1)
+    else
+      marker:SetColorTexture(0.35, 0.29, 0.21, 0.7)
+    end
+  end
   if inRound then
     local name, quality, level, itemType, subtype, icon = itemInfo(game.item)
     f.icon:SetTexture(icon or 134400)
@@ -82,8 +93,13 @@ local function render()
     if state == 'guessing' then
       f.prompt:SetText('WHAT IS ONE WORTH?')
     else
-      f.prompt:SetText('THE AUCTIONATOR PRICE')
-      f.reveal:SetText(money(game.price) .. ('\n\n|cffe3d7bd%.1f%% off   ·   |cffffd27f+%d points|r'):format(game.deviation, game.points))
+      local verdict = game.deviation == 0 and 'PERFECT GUESS!'
+        or game.deviation <= 10 and 'SO CLOSE!'
+        or game.deviation <= 35 and 'NICE GUESS!'
+        or 'BETTER LUCK NEXT ROUND!'
+      f.prompt:SetText(verdict .. '   ·   AUCTIONATOR PRICE')
+      f.reveal:SetText(money(game.price) .. ('\n|cffe3d7bd%.1f%% off   ·   |cffffd27f+%d points|r'):format(game.deviation, game.points))
+      f.guessLabel:SetText('Your guess: ' .. money(game.guess))
     end
   elseif state == 'finished' then
     f.message:SetText(('FLIGHT COMPLETE\n\n%s%d |r / 10,000 points\n\nPersonal best: %d'):format(goldColor, game.score, ThePriceIsFlightDB.highScore or 0))
@@ -129,6 +145,19 @@ function UI.create()
   close:SetPoint('TOPRIGHT', -3, -3)
   f.round = text(f, 'GameFontNormalSmall', 19, -58, 160)
   f.score = text(f, 'GameFontNormalSmall', 183, -58, 150, 'RIGHT')
+  f.markers = {}
+  for i = 1, G.rounds do
+    local marker = f:CreateTexture(nil, 'ARTWORK')
+    marker:SetSize(28, 3)
+    marker:SetPoint('TOPLEFT', 23 + (i - 1) * 31, -76)
+    f.markers[i] = marker
+  end
+  local itemPanel = f:CreateTexture(nil, 'BACKGROUND')
+  f.itemPanel = itemPanel
+  itemPanel:SetColorTexture(0.19, 0.14, 0.08, 0.45)
+  itemPanel:SetPoint('TOPLEFT', 17, -84)
+  itemPanel:SetPoint('TOPRIGHT', -17, -84)
+  itemPanel:SetHeight(60)
   f.iconBorder = CreateFrame('Frame', nil, f, 'BackdropTemplate')
   f.iconBorder:SetSize(58, 58); f.iconBorder:SetPoint('TOPLEFT', 22, -85)
   f.iconBorder:SetBackdrop({edgeFile = 'Interface/Tooltips/UI-Tooltip-Border', edgeSize = 12})
@@ -151,7 +180,8 @@ function UI.create()
   c:SetScript('OnTabPressed', function() g:SetFocus() end)
   f.message = text(f, 'GameFontHighlight', 29, -106, 296, 'CENTER')
   f.message:SetSpacing(3)
-  f.reveal = text(f, 'GameFontHighlightLarge', 24, -180, 306, 'CENTER')
+  f.reveal = text(f, 'GameFontHighlightLarge', 24, -172, 306, 'CENTER')
+  f.guessLabel = text(f, 'GameFontHighlightSmall', 24, -215, 306, 'CENTER')
   f.submit = button(f, 'Lock in price', 146, 104, -237)
   f.next = button(f, 'Next item', 146, 104, -237)
   f.start = button(f, 'Start game', 146, 104, -237)

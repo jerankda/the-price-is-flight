@@ -76,7 +76,9 @@ local function render()
     f.icon:SetTexture(icon or 134400)
     local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
     f.name:SetText((color and color.hex or '|cffffffff') .. (name or 'Loading item...') .. '|r')
-    f.detail:SetText((itemType or '') .. (subtype and subtype ~= '' and ('  /  ' .. subtype) or ''))
+    local rarity = quality and _G['ITEM_QUALITY' .. quality .. '_DESC'] or ''
+    local category = subtype and subtype ~= '' and subtype or (itemType or '')
+    f.detail:SetText(rarity .. (rarity ~= '' and category ~= '' and '  /  ' or '') .. category)
     if state == 'guessing' then
       f.prompt:SetText('WHAT IS ONE WORTH?')
     else

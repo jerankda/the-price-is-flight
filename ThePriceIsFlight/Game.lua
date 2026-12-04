@@ -17,7 +17,7 @@ end
 
 function G.new(pool, getPrice, random)
   return { pool = pool, getPrice = getPrice, random = random or math.random,
-    used = {}, round = 0, score = 0, state = 'ready' }
+    used = {}, round = 0, score = 0, hintRounds = 0, hintPoints = 0, state = 'ready' }
 end
 
 function G.eligible(game)
@@ -50,7 +50,13 @@ end
 
 function G.submit(game, guess)
   if game.state ~= 'guessing' or type(guess) ~= 'number' or guess < 0 or guess ~= math.floor(guess) then return false end
-  game.points, game.deviation = G.score(guess, game.price)
+  local potential
+  potential, game.deviation = G.score(guess, game.price)
+  game.points = game.hintShown and 0 or potential
+  if game.hintShown then
+    game.hintRounds = game.hintRounds + 1
+    game.hintPoints = game.hintPoints + potential
+  end
   game.guess = guess
   game.score = game.score + game.points
   game.state = 'revealed'

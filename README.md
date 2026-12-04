@@ -21,7 +21,7 @@ The window opens when you take a flight path and hides when you land. Closing it
 - `/tpif` toggles the window at any time.
 - Uncheck **Open on flights** to disable automatic opening. Landing still hides the window.
 - Enter a per-item price in gold, silver and copper, then lock it in.
-- Use **Show price hint** for a broad price range when you're unsure. Hints don't reduce your score.
+- Use **Hint (0 points)** for a broad price range when you're unsure. A hinted round earns no points; other rounds score normally. The results show how many hinted rounds you played and their excluded points.
 - Prices and item tooltips are revealed only after you submit. Other addons or chat links outside this window may still show prices.
 
 Points are `round(1000 × max(0, 1 − |guess − price| / price))`. A perfect guess earns 1,000; a guess at least 100% away earns zero.

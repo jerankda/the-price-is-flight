@@ -109,18 +109,22 @@ local function render()
       else
         f.prompt:SetText('WHAT IS ONE WORTH?')
       end
-      f.hint:SetText(game.hintShown and 'Hint shown' or 'Show price hint')
+      f.hint:SetText(game.hintShown and 'Hint shown' or 'Hint (0 points)')
     else
       local verdict = game.deviation == 0 and 'PERFECT GUESS!'
         or game.deviation <= 10 and 'SO CLOSE!'
         or game.deviation <= 35 and 'NICE GUESS!'
         or 'BETTER LUCK NEXT ROUND!'
       f.prompt:SetText(verdict .. '   ·   AUCTIONATOR PRICE')
-      f.reveal:SetText(money(game.price) .. ('\n|cffe3d7bd%.1f%% off   ·   |cffffd27f+%d points|r'):format(game.deviation, game.points))
+      local pointsText = game.hintShown and '+0 points (hint)' or ('+' .. game.points .. ' points')
+      f.reveal:SetText(money(game.price) .. ('\n|cffe3d7bd%.1f%% off   ·   |cffffd27f%s|r'):format(game.deviation, pointsText))
       f.guessLabel:SetText('Your guess: ' .. money(game.guess))
     end
   elseif state == 'finished' then
-    f.message:SetText(('FLIGHT COMPLETE\n\n%s%d |r / 10,000 points\n\nPersonal best: %d'):format(goldColor, game.score, ThePriceIsFlightDB.highScore or 0))
+    local hintSummary = game.hintRounds > 0 and
+      ('\n%d hinted %s · %d points excluded'):format(game.hintRounds, game.hintRounds == 1 and 'round' or 'rounds', game.hintPoints)
+      or '\nNo hints used'
+    f.message:SetText(('FLIGHT COMPLETE\n\n%s%d |r / 10,000 points\n\nPersonal best: %d%s'):format(goldColor, game.score, ThePriceIsFlightDB.highScore or 0, hintSummary))
     f.start:SetText('Play again')
   elseif state == 'waiting' then
     f.message:SetText('No more fresh prices available.\n\nScan the Auction House with Auctionator, then try again. Your score is saved for this session.')
@@ -203,7 +207,7 @@ function UI.create()
   f.submit = button(f, 'Lock in price', 146, 104, -237)
   f.next = button(f, 'Next item', 146, 104, -237)
   f.start = button(f, 'Start game', 146, 104, -237)
-  f.hint = button(f, 'Show price hint', 120, 117, -269)
+  f.hint = button(f, 'Hint (0 points)', 120, 117, -269)
   f.hint:SetHeight(20)
   f.hint:SetScript('OnClick', function()
     if game and game.state == 'guessing' then game.hintShown = true; render() end

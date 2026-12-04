@@ -37,6 +37,17 @@ for i = 1, 10 do
   assert(not G.submit(game, 100)); eq(game.score, i * 1000)
 end
 assert(G.next(game)); eq(game.state, 'finished'); assert(not G.next(game))
+local mixed = G.new(pool, function() return 100 end, function() return 1 end)
+for i = 1, 10 do
+  assert(G.next(mixed))
+  if i == 6 then mixed.hintShown = true end
+  assert(G.submit(mixed, 100))
+  eq(mixed.points, i == 6 and 0 or 1000)
+end
+assert(G.next(mixed))
+eq(mixed.score, 9000)
+eq(mixed.hintRounds, 1)
+eq(mixed.hintPoints, 1000)
 local available = true
 local waiting = G.new({1}, function() if available then return 100 end end, function() return 1 end)
 available = false; assert(not G.next(waiting)); eq(waiting.state, 'waiting')

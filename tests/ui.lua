@@ -43,7 +43,7 @@ for i = 1, 10 do
   submit.scripts.OnClick()
   assert(not hint:IsShown())
   nextRound.scripts.OnClick()
-  if i < 10 then assert(hint:IsShown() and hint:GetText() == 'Show price hint') end
+  if i < 10 then assert(hint:IsShown() and hint:GetText() == 'Hint (0 points)') end
 end
 assert(ThePriceIsFlightDB.highScore == 0)
 ns.UI.hide()

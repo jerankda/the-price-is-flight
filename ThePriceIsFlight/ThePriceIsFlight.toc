@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: The Price is Flight
+## Notes: Guess Auctionator prices while you fly.
+## Author: Daniel
+## Version: 1.0.0
+## OptionalDeps: Auctionator
+## SavedVariables: ThePriceIsFlightDB
+Items.lua
+Pricing.lua
+Game.lua
+UI.lua
+Core.lua

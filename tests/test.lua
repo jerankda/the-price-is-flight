@@ -1,0 +1,40 @@
+local ns = {}
+assert(loadfile('ThePriceIsFlight/Pricing.lua'))('ThePriceIsFlight', ns)
+assert(loadfile('ThePriceIsFlight/Game.lua'))('ThePriceIsFlight', ns)
+local P, G = ns.Pricing, ns.Game
+local function eq(actual, expected) assert(actual == expected, tostring(actual) .. ' ~= ' .. tostring(expected)) end
+
+eq(G.score(100, 100), 1000)
+eq(G.score(50, 100), 500)
+eq(G.score(150, 100), 500)
+eq(G.score(0, 100), 0)
+eq(G.score(300, 100), 0)
+eq(G.score(1, 3), 333)
+assert(P.valid(100, 0) and P.valid(1, 7) and P.valid(1.5, 1))
+assert(not P.valid(0, 0) and not P.valid(-1, 0) and not P.valid(5, 8))
+assert(not P.valid(5, nil) and not P.valid(5, -1) and not P.valid(0/0, 0))
+Auctionator = {API = {v1 = {
+  GetAuctionPriceByItemID = function(_, id) return id == 1 and 42.6 or nil end,
+  GetAuctionAgeByItemID = function() return 7 end,
+}}}
+eq(P.get(1), 43)
+eq(P.get(2), nil)
+Auctionator.API.v1.GetAuctionAgeByItemID = function() error('unavailable') end
+eq(P.get(1), nil)
+Auctionator = nil
+assert(not P.available())
+
+local pool = {}; for i = 1, 10 do pool[i] = i end
+local game = G.new(pool, function() return 100 end, function() return 1 end)
+assert(not G.submit(game, 100))
+for i = 1, 10 do
+  assert(G.next(game)); eq(game.round, i); eq(game.item, i); eq(game.state, 'guessing')
+  assert(not G.next(game)); assert(not G.submit(game, -1)); assert(G.submit(game, 100))
+  assert(not G.submit(game, 100)); eq(game.score, i * 1000)
+end
+assert(G.next(game)); eq(game.state, 'finished'); assert(not G.next(game))
+local available = true
+local waiting = G.new({1}, function() if available then return 100 end end, function() return 1 end)
+available = false; assert(not G.next(waiting)); eq(waiting.state, 'waiting')
+available = true; assert(G.next(waiting)); eq(waiting.state, 'guessing')
+print('All pricing, scoring and game-state tests passed.')

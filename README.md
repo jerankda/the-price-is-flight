@@ -1,6 +1,6 @@
 # The Price is Flight
 
-A small World of Warcraft: Forever addon for guessing Auction House prices on flight paths. Ten items, up to 1,000 points each, and a personal best to beat.
+A small World of Warcraft: Forever addon for guessing Auction House prices on flight paths. Each game draws ten different items from a curated pool of over 250, with up to 1,000 points per round and a personal best to beat.
 
 ## Requirements
 

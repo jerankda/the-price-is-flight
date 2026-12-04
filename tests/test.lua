@@ -38,3 +38,13 @@ local waiting = G.new({1}, function() if available then return 100 end end, func
 available = false; assert(not G.next(waiting)); eq(waiting.state, 'waiting')
 available = true; assert(G.next(waiting)); eq(waiting.state, 'guessing')
 print('All pricing, scoring and game-state tests passed.')
+
+local items = {}
+assert(loadfile('ThePriceIsFlight/Items.lua'))('ThePriceIsFlight', items)
+local seen = {}
+for _, id in ipairs(items.itemPool) do
+  assert(type(id) == 'number' and id > 0 and not seen[id], 'invalid or duplicate item ID: ' .. tostring(id))
+  seen[id] = true
+end
+assert(#items.itemPool >= 250, 'item pool unexpectedly small')
+print('Item pool contains ' .. #items.itemPool .. ' unique IDs.')

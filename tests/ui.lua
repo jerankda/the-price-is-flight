@@ -32,11 +32,18 @@ ns.Pricing = {available = function() return true end, get = function() return 10
 assert(loadfile('ThePriceIsFlight/Game.lua'))('ThePriceIsFlight', ns)
 assert(loadfile('ThePriceIsFlight/UI.lua'))('ThePriceIsFlight', ns)
 ns.UI.show()
-local submit, nextRound, start = buttons[1], buttons[2], buttons[3]
+local submit, nextRound, start, hint = buttons[1], buttons[2], buttons[3], buttons[4]
 start.scripts.OnClick()
+assert(hint:IsShown())
+hint.scripts.OnClick()
+assert(hint:GetText() == 'Hint shown')
+ns.UI.hide(); ns.UI.show()
+assert(hint:GetText() == 'Hint shown')
 for i = 1, 10 do
   submit.scripts.OnClick()
+  assert(not hint:IsShown())
   nextRound.scripts.OnClick()
+  if i < 10 then assert(hint:IsShown() and hint:GetText() == 'Show price hint') end
 end
 assert(ThePriceIsFlightDB.highScore == 0)
 ns.UI.hide()

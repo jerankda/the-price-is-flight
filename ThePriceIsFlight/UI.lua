@@ -28,6 +28,17 @@ local function money(copper)
   return ('|cffffd100%dg|r  |cffc7c7cf%ds|r  |cffd7935d%dc|r'):format(g, s, c)
 end
 
+local function shortMoney(copper)
+  local g = math.floor(copper / 10000)
+  local s = math.floor(copper / 100) % 100
+  local c = copper % 100
+  local parts = {}
+  if g > 0 then parts[#parts + 1] = g .. 'g' end
+  if s > 0 then parts[#parts + 1] = s .. 's' end
+  if c > 0 or #parts == 0 then parts[#parts + 1] = c .. 'c' end
+  return table.concat(parts, ' ')
+end
+
 local function field(parent, x, label, maxLength)
   local e = CreateFrame('EditBox', nil, parent, 'InputBoxTemplate')
   e:SetSize(64, 24)
@@ -68,6 +79,7 @@ local function render()
   f.prompt:SetShown(inRound)
   for _, widget in ipairs(f.inputWidgets) do widget:SetShown(state == 'guessing') end
   f.submit:SetShown(state == 'guessing')
+  f.hint:SetShown(state == 'guessing')
   f.next:SetShown(state == 'revealed' or state == 'waiting')
   f.start:SetShown(state == 'ready' or state == 'finished')
   f.message:SetText('')
@@ -91,7 +103,13 @@ local function render()
     local category = subtype and subtype ~= '' and subtype or (itemType or '')
     f.detail:SetText(rarity .. (rarity ~= '' and category ~= '' and '  /  ' or '') .. category)
     if state == 'guessing' then
-      f.prompt:SetText('WHAT IS ONE WORTH?')
+      if game.hintShown then
+        local low, high = G.priceRange(game.price)
+        f.prompt:SetText('HINT: ' .. shortMoney(low) .. ' - ' .. shortMoney(high))
+      else
+        f.prompt:SetText('WHAT IS ONE WORTH?')
+      end
+      f.hint:SetText(game.hintShown and 'Hint shown' or 'Show price hint')
     else
       local verdict = game.deviation == 0 and 'PERFECT GUESS!'
         or game.deviation <= 10 and 'SO CLOSE!'
@@ -185,6 +203,11 @@ function UI.create()
   f.submit = button(f, 'Lock in price', 146, 104, -237)
   f.next = button(f, 'Next item', 146, 104, -237)
   f.start = button(f, 'Start game', 146, 104, -237)
+  f.hint = button(f, 'Show price hint', 120, 117, -269)
+  f.hint:SetHeight(20)
+  f.hint:SetScript('OnClick', function()
+    if game and game.state == 'guessing' then game.hintShown = true; render() end
+  end)
   f.start:SetScript('OnClick', function()
     if not P.available() then render(); return end
     local newGame = G.new(ns.itemPool, P.get)

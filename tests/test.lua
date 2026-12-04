@@ -10,6 +10,10 @@ eq(G.score(150, 100), 500)
 eq(G.score(0, 100), 0)
 eq(G.score(300, 100), 0)
 eq(G.score(1, 3), 333)
+for _, example in ipairs({{1, 1, 9}, {9, 1, 9}, {10, 10, 99}, {40, 10, 99}, {100, 100, 999}, {500000, 100000, 999999}}) do
+  local low, high = G.priceRange(example[1])
+  eq(low, example[2]); eq(high, example[3])
+end
 assert(P.valid(100, 0) and P.valid(1, 7) and P.valid(1.5, 1))
 assert(not P.valid(0, 0) and not P.valid(-1, 0) and not P.valid(5, 8))
 assert(not P.valid(5, nil) and not P.valid(5, -1) and not P.valid(0/0, 0))

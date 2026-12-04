@@ -1,40 +1,62 @@
 # The Price is Flight
 
-A small World of Warcraft: Forever addon for guessing Auction House prices on flight paths. Each game draws ten different items from a curated pool of over 250, with up to 1,000 points per round and a personal best to beat.
+A small World of Warcraft: Forever addon for guessing Auction House prices while you're on a flight path. Pick a price, lock it in, and see how close you came.
+
+![The Price is Flight open during a flight path in World of Warcraft: Forever](docs/images/in-flight.png)
+
+## How it works
+
+Each game has 10 rounds drawn from a curated pool of over 250 items. Guess the price of one item in gold, silver and copper. After you lock in your guess, the addon reveals Auctionator's cached price, your percentage deviation and your points.
+
+- Earn up to **1,000 points per round** and try to beat your personal best.
+- Need a starting point? **Hint (0 points)** shows a broad price range. That round won't add points to your score; the others still count. The results show your hinted rounds and the points excluded.
+- The window opens when you take a flight path and hides when you land. Your game stays in progress between flights.
+- Type **`/tpif`** to open or close the window manually. Uncheck **Open on flights** to disable automatic opening.
+
+Your high score and auto-open preference are saved across sessions. An unfinished game lasts until you log out or reload the UI.
 
 ## Requirements
 
 - World of Warcraft: Forever (interface 16001)
 - [Auctionator](https://www.curseforge.com/wow/addons/auctionator), installed and enabled for Forever
-- Recent Auctionator scan data for at least ten items in the curated pool
+- Recent Auctionator prices for at least 10 items in the pool
 
-The game reads Auctionator's local cached prices; it does not scan the Auction House. Prices more than seven days old and items without usable prices are skipped. The price is per item, captured at the start of the round. Auctionator can store fractional copper when dividing a stack price; this addon rounds it to the nearest copper.
+The addon uses Auctionator's local cached prices; it does not scan the Auction House. It skips missing or invalid prices and prices more than seven days old. Each round uses the per-item price captured when the round starts. Fractional copper prices are rounded to the nearest copper.
 
-## Install
+## Installation
 
-Copy the `ThePriceIsFlight` folder into your Forever client's `Interface/AddOns` folder, alongside `Auctionator`. Restart the game or run `/reload`, and enable both addons on the character selection screen. In Auctionator's Auction House tab, run a full scan to populate prices.
+1. Install and enable the Forever version of [Auctionator](https://www.curseforge.com/wow/addons/auctionator).
+2. Copy the `ThePriceIsFlight` folder from this repository into your Forever client's `Interface/AddOns` folder, alongside `Auctionator`.
+3. Restart WoW or type `/reload`. Check that both addons are enabled on the character selection screen.
+4. Visit an Auction House, open Auctionator's tab and run a **Full Scan** to populate its price cache.
+5. Take a flight path or type `/tpif` to start playing.
 
-## Play
+If the addon says there aren't enough fresh prices, run another Auctionator scan. Prices and item tooltips in the game window are revealed only after you submit; other addons and chat links may still show prices elsewhere.
 
-The window opens when you take a flight path and hides when you land. Closing it during a flight won't interrupt the game. Your current session stays in memory between flights, including your current round; it resets on logout or reload. High score and the automatic opening preference are saved across sessions.
+## Scoring
 
-- `/tpif` toggles the window at any time.
-- Uncheck **Open on flights** to disable automatic opening. Landing still hides the window.
-- Enter a per-item price in gold, silver and copper, then lock it in.
-- Use **Hint (0 points)** for a broad price range when you're unsure. A hinted round earns no points; other rounds score normally. The results show how many hinted rounds you played and their excluded points.
-- Prices and item tooltips are revealed only after you submit. Other addons or chat links outside this window may still show prices.
+An unassisted round uses:
 
-Points are `round(1000 × max(0, 1 − |guess − price| / price))`. A perfect guess earns 1,000; a guess at least 100% away earns zero.
+```text
+points = round(1000 × max(0, 1 − |guess − price| / price))
+```
 
-## Manual testing in Forever
+A perfect guess earns 1,000 points. A guess that's at least 100% away from the price earns zero. Hinted rounds always add zero points. The percentage is relative to the actual price: guessing 1 copper when the price is 40 copper is 97.5% off.
 
-1. Enable Lua errors (`/console scriptErrors 1`), enable both addons, and run an Auctionator full scan. Open `/tpif`, start a game, and confirm item names and icons load.
-2. Enter prices, including zero and an exact match, and check the reveal and score. Confirm item tooltips don't appear before submission and appear afterwards.
-3. Play all ten rounds and check that items don't repeat, the results and high score are correct, and the high score survives `/reload`.
-4. Begin a game during a flight, land, and confirm the window hides. Take another flight and confirm the same round returns. Close it mid-flight and reopen with `/tpif`.
-5. Disable **Open on flights** and confirm the setting survives reload, the window stays closed on takeoff, and landing hides a manually opened window.
-6. Disable Auctionator and reload: `/tpif` should explain the dependency. With no fresh prices, it should explain how to get them. If prices disappear during a game, the retry screen preserves the score.
+## Development and testing
 
-## Development
+The item pool, pricing adapter, game state, UI and flight detection live in separate Lua files. With Lua installed, run these from the repository root:
 
-The item pool, pricing adapter, game state, UI and flight detection live in separate Lua files. With Lua installed, run `lua tests/test.lua`, `lua tests/flight.lua`, and `lua tests/ui.lua` from the repository root. Tests cover scoring, price validation and game-state transitions; in-game behavior requires the Forever client.
+```sh
+lua tests/test.lua
+lua tests/flight.lua
+lua tests/ui.lua
+```
+
+The tests cover scoring, price validation, game states, flight transitions and a UI smoke test. To check changes in Forever:
+
+1. Enable Lua errors with `/console scriptErrors 1`, run an Auctionator full scan and start a game with `/tpif`.
+2. Check names and icons, submit guesses, and confirm item tooltips are hidden before the reveal.
+3. Use a hint in one round and verify it earns zero points; finish all 10 rounds and check the results and saved high score.
+4. Land during a game and take another flight to check that the window hides and the same round returns.
+5. Test the auto-open checkbox, `/tpif`, missing Auctionator and an empty or stale price cache.
